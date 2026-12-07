@@ -53,6 +53,8 @@ var APPS = {
       var FOLDER_SVG = '<svg class="finder-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
       var FILE_SVG   = '<svg class="finder-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>';
 
+      var DISC_SVG   = '<svg class="finder-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>';
+
       function setActive(view) {
         sidebarItems.forEach(function(item) {
           item.classList.toggle('active', item.getAttribute('data-view') === view);
@@ -71,7 +73,7 @@ var APPS = {
       function renderProjects() {
         main.innerHTML =
           '<div class="finder-icon-grid">' +
-            '<div class="finder-icon-item" data-file="project_1.txt">' + FILE_SVG + '<span class="finder-icon-label">project_1.txt</span></div>' +
+            '<div class="finder-icon-item" data-app="turntable">' + DISC_SVG + '<span class="finder-icon-label">Turntable</span></div>' +
             '<div class="finder-icon-item" data-file="project_2.txt">' + FILE_SVG + '<span class="finder-icon-label">project_2.txt</span></div>' +
             '<div class="finder-icon-item" data-file="project_3.txt">' + FILE_SVG + '<span class="finder-icon-label">project_3.txt</span></div>' +
           '</div>';
@@ -110,7 +112,9 @@ var APPS = {
       main.addEventListener('click', function(e) {
         var navEl  = e.target.closest('[data-nav]');
         var fileEl = e.target.closest('[data-file]');
-        if (navEl) {
+        var appEl  = e.target.closest('[data-app]');
+        if (appEl) { if (e.detail <= 1) WindowManager.open(appEl.getAttribute('data-app')); }
+        else if (navEl) {
           var nav = navEl.getAttribute('data-nav');
           if (nav === 'projects')       renderProjects();
           else if (nav === 'downloads') renderDownloads();
@@ -138,6 +142,42 @@ var APPS = {
           '</div>' +
         '</div>' +
         '<div class="finder-main"></div>' +
+      '</div>';
+    }
+  },
+  turntable: {
+    title: 'Turntable',
+    width: 760,
+    height: 620,
+    bodyClass: 'window-body--flush',
+    onMount: function(win) {
+      TurntableViewer.mount(win);
+    },
+    render: function() {
+      return '<div class="tt-root">' +
+        '<div class="tt-stage">' +
+          '<canvas class="tt-canvas" aria-label="Interactive 3D model of the turntable. Drag to rotate."></canvas>' +
+          '<img class="tt-fallback" src="projects/turntable/hero.jpg" alt="Render of the turntable" hidden>' +
+          '<p class="tt-msg"></p>' +
+        '</div>' +
+        '<div class="tt-controls">' +
+          '<button class="tt-btn" data-tt="play">▶ Lift the arm</button>' +
+          '<label class="tt-range">Explode <input type="range" data-tt="explode" min="0" max="100" value="0"></label>' +
+          '<button class="tt-btn" data-tt="reset">Reset view</button>' +
+        '</div>' +
+        '<div class="tt-writeup">' +
+          '<h2 class="tt-title">Bluetooth Turntable</h2>' +
+          '<p class="tt-meta">Hardware project \xb7 Nov – Dec 2026</p>' +
+          '<p>A Bluetooth speaker built as a record player. Lift the tonearm and the platter spins up and the music starts. Put it back and the music pauses and the platter slows to a stop. I designed and built it as a birthday gift.</p>' +
+          '<h3>What I built</h3>' +
+          '<ul>' +
+            '<li>Parametric CAD written in Python, exported to STL and 3D-printed.</li>' +
+            '<li>Raspberry Pi Pico firmware in MicroPython that reads the tonearm switch and drives the platter motor.</li>' +
+            '<li>A 7-inch ESP32-S3 screen in the album sleeve that shows what\'s playing and sends play and pause to the phone over Bluetooth.</li>' +
+            '<li>The audio path: Bluetooth receiver, amplifier and speaker.</li>' +
+          '</ul>' +
+          '<p class="tt-stack">Python \xb7 CAD \xb7 3D printing \xb7 MicroPython \xb7 ESP32 \xb7 Bluetooth</p>' +
+        '</div>' +
       '</div>';
     }
   },
@@ -375,14 +415,19 @@ var WindowManager = (function() {
 
     var vw = desktop.offsetWidth;
     var vh = desktop.offsetHeight;
-    var left = Math.round((vw - app.width)  / 2) + _rand(-40, 40);
-    var top  = Math.round((vh - app.height) / 2) + _rand(-30, 30);
+    var menuH  = (document.getElementById('menubar') || {}).offsetHeight || 0;
+    var width  = Math.min(app.width,  vw);
+    var height = Math.min(app.height, vh - menuH - 8);
+    var left = Math.round((vw - width)  / 2) + _rand(-40, 40);
+    var top  = Math.round((vh - height) / 2) + _rand(-30, 30);
+    left = Math.max(0, Math.min(left, vw - width));
+    top  = Math.max(menuH, Math.min(top, vh - height));
 
     var win = document.createElement('div');
     win.className = 'os-window';
     win.id = windowId;
-    win.style.width  = app.width  + 'px';
-    win.style.height = app.height + 'px';
+    win.style.width  = width  + 'px';
+    win.style.height = height + 'px';
     win.style.left   = left + 'px';
     win.style.top    = top  + 'px';
 

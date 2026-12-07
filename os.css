@@ -776,3 +776,131 @@ html[data-theme="light"][data-wallpaper="grid"] #desktop-bg {
   background-image: linear-gradient(rgba(0,0,0,0.08) 1px, transparent 1px),
                     linear-gradient(90deg, rgba(0,0,0,0.08) 1px, transparent 1px);
 }
+
+/* === Turntable project window === */
+.tt-root {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  user-select: text;
+}
+
+.tt-stage {
+  position: relative;
+  height: 56%;
+  min-height: 320px;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+
+.tt-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.tt-canvas:active { cursor: grabbing; }
+
+.tt-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tt-fallback[hidden],
+.tt-msg[hidden] { display: none; }
+
+.tt-msg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.75rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.tt-fallback:not([hidden]) ~ .tt-msg {
+  bottom: 0;
+  padding: 0.5rem;
+  background: rgba(0,0,0,0.55);
+  color: #f0f0f0;
+}
+
+.tt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.tt-btn {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  cursor: default;
+}
+
+.tt-btn:hover:not(:disabled) { background: rgba(127,127,127,0.12); }
+.tt-btn:disabled { opacity: 0.4; }
+
+.tt-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.tt-range input { accent-color: var(--fg); }
+
+.tt-writeup {
+  padding: 1rem 1.5rem 1.5rem;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.tt-writeup p,
+.tt-writeup ul { margin: 0 0 0.9rem; }
+
+.tt-writeup ul { padding-left: 1.1rem; }
+
+.tt-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.tt-meta {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.tt-writeup h3 {
+  margin: 1.1rem 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.tt-stack {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--fg);
+}
