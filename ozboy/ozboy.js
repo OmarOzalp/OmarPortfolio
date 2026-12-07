@@ -387,9 +387,12 @@ const VIEWS = {
       title: 'CODE',
       text: true,
       html: `<div class="cart code"><span class="k">Projects</span><span class="big">CODE</span></div>` +
-        VFS.PROJECTS.map((p) => `<div class="card"><b>${esc(p.name.toUpperCase())}</b><p class="k">${esc(p.tagline)}</p><p>${esc(p.description)}</p>` +
+        VFS.PROJECTS.map((p) => `<div class="card"><b>${esc(p.name.toUpperCase())}</b>` +
+          (p.image ? `<img class="ph" src="${asset(p.image)}" alt="${esc(p.name)}, rendered from its CAD model" style="object-fit:contain;background:#eaf1fb;margin:4px 0">` : '') +
+          `<p class="k">${esc(p.tagline)}</p><p>${esc(p.description)}</p>` +
           `<ul>${p.points.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul><div class="chips">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` +
-          btn('VIEW ON GITHUB', `data-href="${p.url}"`) + `</div>`).join('') +
+          (p.live ? btn('TRY IT LIVE', `data-href="${p.live}"`) : '') +
+          (p.url ? btn('VIEW ON GITHUB', `data-href="${p.url}"`, !!p.live) : '') + `</div>`).join('') +
         `<div class="card"><b>THIS SITE</b><p class="k">The desk and this handheld</p><p>On a laptop it's a 3D desk with a working 90s computer on it. On a phone it's the handheld you're holding. Plain JavaScript and three.js, no build step, every sound synthesized.</p>` +
         btn('OPEN THE DESK', 'data-href="../?desk" data-same="1"', true) + `</div>`
     };

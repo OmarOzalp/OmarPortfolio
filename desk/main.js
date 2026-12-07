@@ -12,6 +12,7 @@ import { buildScene, DESK_Y, WINDOW, WALL_Z, SUN_DIR } from './scene.js';
 import { buildOutdoor } from './outdoor.js';
 import { PROPS } from './props.js';
 import { loadFonts, setMaxAnisotropy } from './textures.js';
+import { loadTurntableModel, buildTurntable } from './turntable.js';
 
 const $ = (id) => document.getElementById(id);
 const sound = window.OS.sound;
@@ -49,6 +50,9 @@ function startFlat() {
 
 /* ---------------- the desk ---------------- */
 async function start3D() {
+  // The turntable model (~340 KB) starts downloading now but never holds up the desk: it's added to the
+  // shelf whenever it arrives (see addTurntable below). If it fails, the desk just goes without it.
+  const turntableModel = loadTurntableModel();
   await loadFonts();
 
   const canvas = $('gl');
@@ -145,8 +149,10 @@ async function start3D() {
   scene.traverse((o) => {
     if (o.userData.prop && PROPS[o.userData.prop]) propGroups[o.userData.prop] = o;
   });
-  Object.values(propGroups).forEach((g) => g.traverse((o) => { if (o.isMesh) pickables.push(o); }));
-  Object.entries(propGroups).forEach(([id, g]) => {
+  Object.entries(propGroups).forEach(([id, g]) => registerProp(id, g));
+  function registerProp(id, g) {
+    propGroups[id] = g;
+    g.traverse((o) => { if (o.isMesh) pickables.push(o); });
     g.userData.basePos = g.position.clone();
     g.userData.baseRot = g.rotation.clone();
     const mats = new Set();
@@ -160,7 +166,7 @@ async function start3D() {
     const box = new THREE.Box3().setFromObject(g);
     g.userData.center = box.getCenter(new THREE.Vector3());
     g.userData.radius = box.getBoundingSphere(new THREE.Sphere()).radius;
-  });
+  }
 
   function propOf(obj) {
     while (obj) {
@@ -339,6 +345,13 @@ async function start3D() {
       maybeReveal();
     }
     else if (d.type === 'state') osState = d.state;
+    else if (d.type === 'prop' && Object.hasOwn(propGroups, d.id) && PROPS[d.id].kind !== 'screen') {
+      if (mode === 'screen') post({ type: 'blur' });
+      iframe.blur();   // take the keyboard back from the OS, so Esc and the desk's keys work again
+      try { window.focus(); } catch (err) {}
+      markInteracted();
+      focusProp(d.id);
+    }
     else if (d.type === 'exit' && mode === 'screen') goOverview();
     else if (d.type === 'shutdown' && mode === 'screen') goOverview();
   });
@@ -352,6 +365,11 @@ async function start3D() {
     L.bulb.emissiveIntensity = L.on ? 3 : 0;
     dirty = true;
   }
+
+  // Card buttons that do something on the desk itself ({ run } in props.js).
+  const RUN = {
+    turntable: { on: () => !!parts.turntable && parts.turntable.playing, toggle: () => parts.turntable && parts.turntable.toggle() }
+  };
 
   /* ---------- UI: card, tooltip, hints ---------- */
   const card = $('card');
@@ -399,7 +417,11 @@ async function start3D() {
       if (a.url) {
         b.href = a.url;
         if (!a.url.startsWith('mailto:')) { b.target = '_blank'; b.rel = 'noopener'; }
-      } else b.addEventListener('click', () => openOnPC(a.app));
+      } else if (a.run) {
+        const paint = () => { b.textContent = RUN[a.run].on() ? a.labelOn : a.label; };
+        b.addEventListener('click', () => { RUN[a.run].toggle(); sound.play('click'); paint(); });
+        paint();
+      } else b.addEventListener('click', () => openOnPC(a.app, a.opts));
       acts.appendChild(b);
     });
     card.dataset.side = cardSide();
@@ -492,12 +514,26 @@ async function start3D() {
 
   // Keyboard / screen-reader navigation for every prop.
   const nav = $('prop-nav');
-  const navOrder = ['computer', 'resume', 'photos', 'mask', 'headgear', 'spikes', 'sketchbook', 'drill', 'mouse', 'floppies', 'pennant', 'lamp'];
-  navOrder.forEach((id) => {
+  const navOrder = ['computer', 'resume', 'photos', 'mask', 'headgear', 'turntable', 'spikes', 'sketchbook', 'drill', 'mouse', 'floppies', 'pennant', 'lamp'];
+  function addNavButton(id) {
     const b = document.createElement('button');
+    b.dataset.prop = id;
     b.textContent = id === 'computer' ? 'Use the computer' : (PROPS[id].kind === 'toggle' ? 'Toggle the desk lamp' : 'Inspect: ' + PROPS[id].name);
     b.addEventListener('click', () => { markInteracted(); focusProp(id); });
-    nav.appendChild(b);
+    // Keep navOrder even for props that arrive late (the turntable).
+    const next = navOrder.slice(navOrder.indexOf(id) + 1).map((n) => nav.querySelector(`[data-prop="${n}"]`)).find(Boolean);
+    nav.insertBefore(b, next || null);
+  }
+  navOrder.filter((id) => propGroups[id]).forEach(addNavButton);
+
+  // The turntable joins the scene whenever its model arrives.
+  turntableModel.then((model) => {
+    if (!model) return;
+    try { buildTurntable(scene, parts, model, { wallZ: WALL_Z }); }
+    catch (e) { delete parts.turntable; console.warn('Turntable skipped:', e); return; }
+    registerProp('turntable', parts.turntable.group);
+    addNavButton('turntable');
+    dirty = true;
   });
 
   /* ---------- mute ---------- */
@@ -622,6 +658,9 @@ async function start3D() {
     parts.powerLed.emissiveIntensity = on ? 1.5 : 0;
     parts.hddLed.emissiveIntensity = (osState === 'bios' || osState === 'splash') && Math.random() < 0.5 ? 2 : 0;
 
+    // The turntable's arm and platter (not while using the PC: it's out of view and the frame is idle then).
+    if (parts.turntable && mode !== 'screen' && parts.turntable.update(dt)) dirty = true;
+
     // RGB mouse.
     if (mode !== 'screen') {
       parts.rgb.emissive.setHSL((t * 0.08) % 1, 1, 0.5);
@@ -656,5 +695,5 @@ async function start3D() {
   maybeReveal();
 
   // Debug hooks for automated screenshots.
-  window.__desk = { focusProp, goScreen, goOverview, togglePower, view: (p, t) => { setMode('prop'); snapTo({ pos: new THREE.Vector3(...p), target: new THREE.Vector3(...t) }); }, props: () => Object.fromEntries(Object.entries(propGroups).map(([k, g]) => [k, { c: g.userData.center.toArray().map((v) => +v.toFixed(3)), r: +g.userData.radius.toFixed(3) }])), get mode() { return mode; }, get osState() { return osState; } };
+  window.__desk = { focusProp, goScreen, goOverview, togglePower, view: (p, t) => { setMode('prop'); snapTo({ pos: new THREE.Vector3(...p), target: new THREE.Vector3(...t) }); }, props: () => Object.fromEntries(Object.entries(propGroups).map(([k, g]) => [k, { c: g.userData.center.toArray().map((v) => +v.toFixed(3)), r: +g.userData.radius.toFixed(3) }])), get mode() { return mode; }, get osState() { return osState; }, turntable: () => (parts.turntable ? parts.turntable.state() : null), turntableGroup: () => (parts.turntable ? parts.turntable.group : null) };
 }

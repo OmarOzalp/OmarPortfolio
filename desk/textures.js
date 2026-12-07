@@ -231,6 +231,29 @@ export function stickyTexture(lines, color = '#fff27a', seed = 1) {
 export function resumeTexture(profile, projects) {
   const W = 1275, H = 1650; // US letter at 150 dpi
   const [c, ctx] = canvas(W, H);
+  // Every new project makes the page longer, so the body text shrinks until it all fits.
+  let bottom = 0;
+  for (let k = 1; k >= 0.6; k -= 0.05) {
+    bottom = drawResume(ctx, W, H, profile, projects, k);
+    if (bottom <= H - 120) break;
+  }
+  // Coffee ring, because of course.
+  ctx.strokeStyle = 'rgba(120,70,30,0.22)';
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.arc(W - 260, H - 300, 120, 0.3, Math.PI * 1.85);
+  ctx.stroke();
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(W - 262, H - 298, 108, 0, Math.PI * 2);
+  ctx.stroke();
+  const tex = toTexture(c);
+  tex.userData.contentBottom = bottom;
+  return tex;
+}
+
+// Paints the page with the body text at scale k; returns the y just below the last line.
+function drawResume(ctx, W, H, profile, projects, k) {
   const rand = rng(17);
   ctx.fillStyle = '#fbfaf6';
   ctx.fillRect(0, 0, W, H);
@@ -248,47 +271,37 @@ export function resumeTexture(profile, projects) {
   let y = 330;
   function section(title) {
     ctx.fillStyle = '#111';
-    ctx.font = '700 36px Georgia, serif';
+    ctx.font = `700 ${Math.round(36 * k)}px Georgia, serif`;
     ctx.fillText(title.toUpperCase(), L, y);
-    ctx.fillRect(L, y + 12, maxW, 3);
-    y += 64;
+    ctx.fillRect(L, y + 12 * k, maxW, 3);
+    y += 64 * k;
   }
   function body(text, bold) {
     ctx.fillStyle = '#222';
-    ctx.font = (bold ? '700 ' : '') + '32px Georgia, serif';
-    y = wrapText(ctx, text, L, y, maxW, 42);
+    ctx.font = (bold ? '700 ' : '') + `${Math.round(32 * k)}px Georgia, serif`;
+    y = wrapText(ctx, text, L, y, maxW, 42 * k);
   }
   section('Education');
   body('Duke University — Durham, NC', true);
   body('Electrical & Computer Engineering, Computer Science & Mathematics');
-  y += 26;
+  y += 26 * k;
   section('Experience');
   profile.experience.forEach((x) => {
     body(x.company + ' — ' + x.role + ', ' + x.location, true);
     body('• ' + x.desc);
-    y += 14;
+    y += 14 * k;
   });
-  y += 12;
+  y += 12 * k;
   section('Projects');
   projects.forEach((p) => {
     body(p.name + ' — ' + p.tagline, true);
     p.points.forEach((pt) => body('• ' + pt));
   });
-  y += 26;
+  y += 26 * k;
   section('Activities & Interests');
   profile.activities.forEach((a) => body(a.name + ' — ' + a.desc));
   body(profile.interests.join(' · '));
-  // Coffee ring, because of course.
-  ctx.strokeStyle = 'rgba(120,70,30,0.22)';
-  ctx.lineWidth = 9;
-  ctx.beginPath();
-  ctx.arc(W - 260, H - 300, 120, 0.3, Math.PI * 1.85);
-  ctx.stroke();
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(W - 262, H - 298, 108, 0, Math.PI * 2);
-  ctx.stroke();
-  return toTexture(c);
+  return y;
 }
 
 /* Floppy disk top: label + metal shutter painted on. */

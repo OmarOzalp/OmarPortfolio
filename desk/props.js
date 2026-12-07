@@ -5,10 +5,12 @@
 //        'toggle' flip something on the spot (the lamp)
 // view:  optional camera tweaks: dir (direction from the object toward the camera), zoom (distance multiplier)
 // wall:  hung on the wall, so it stays put when focused instead of lifting and swaying (which would clip it into the wall)
-// actions: buttons on the card. { app } opens an app on the PC, { url } opens a link.
+// actions: buttons on the card. { app, opts? } opens an app on the PC, { url } opens a link,
+//          { run, label, labelOn } toggles something on the desk itself (see RUN in main.js).
 // photo:   id of a photo in VFS.PHOTOS (os/fs.js) pinned to the card; gallery: several, as thumbnails.
 
 const SCUBAGO = 'https://github.com/OmarOzalp/scubago';
+const SCUBAGO_LIVE = 'https://scuba-go.com';
 
 export const PROPS = {
   computer: { name: 'OZ-CRT 17', hint: 'Use the computer', kind: 'screen' },
@@ -25,7 +27,7 @@ export const PROPS = {
       'I liked diving so much I built ScubaGo: a map of the world\'s dive sites and the marine life people actually see there. "Where can I see a whale shark?" deserved a better answer than a forum thread from 2011.'
     ],
     photo: 'dive-crew',
-    actions: [{ label: 'Load ScubaGo on the PC', app: 'projects' }, { label: 'ScubaGo on GitHub', url: SCUBAGO }],
+    actions: [{ label: 'Try ScubaGo', url: SCUBAGO_LIVE }, { label: 'Load ScubaGo on the PC', app: 'projects', opts: { project: 'scubago' } }, { label: 'ScubaGo on GitHub', url: SCUBAGO }],
     view: { zoom: 1.5 }
   },
 
@@ -106,15 +108,28 @@ export const PROPS = {
     wall: true
   },
 
+  turntable: {
+    name: 'Turntable',
+    kicker: 'Hardware project',
+    title: 'Bluetooth turntable',
+    body: [
+      'A Bluetooth speaker built as a record player. Lift the tonearm and the platter spins up and the music starts. Put it back and the music pauses and the platter slows to a stop.',
+      'I wrote the CAD in Python, 3D-printed the parts, and programmed a Raspberry Pi Pico and an ESP32 screen to run it. I built it as a birthday gift.'
+    ],
+    actions: [{ label: 'Play it', labelOn: 'Stop the record', run: 'turntable' }, { label: 'Open it on the PC', app: 'projects', opts: { project: 'turntable' } }],
+    view: { dir: [-0.3, 0.45, 1], zoom: 1.5 },
+    wall: true
+  },
+
   floppies: {
     name: 'Floppy disks',
     kicker: 'Projects',
     title: 'Project disks',
     body: [
       'Every project gets its own floppy. 1.44 MB of ambition each.',
-      'SCUBAGO is my dive-site map. PORTFOLIO \'98 is the thing you\'re looking at right now. The red one is top secret (it\'s the next project).'
+      'SCUBAGO is my dive-site map. PORTFOLIO \'98 is the thing you\'re looking at right now. TURNTABLE is the record player on the shelf. The red one is top secret (it\'s the next project).'
     ],
-    actions: [{ label: 'Load projects on the PC', app: 'projects' }, { label: 'ScubaGo on GitHub', url: SCUBAGO }],
+    actions: [{ label: 'Load projects on the PC', app: 'projects' }, { label: 'Try ScubaGo', url: SCUBAGO_LIVE }, { label: 'ScubaGo on GitHub', url: SCUBAGO }],
     view: { zoom: 1.7, dir: [0, 1.2, 0.8] }
   },
 

@@ -447,7 +447,7 @@ function buildTower(scene, parts) {
 /* ---------------- floppy disks ---------------- */
 function buildFloppies(scene) {
   const g = new THREE.Group();
-  const disks = [['SCUBAGO', 'v1.0 - dive sites', '#1c1c1f'], ['PORTFOLIO', "'98 edition", '#1d3fae'], ['???', 'top secret', '#b0261f']];
+  const disks = [['SCUBAGO', 'v1.0 - dive sites', '#1c1c1f'], ['PORTFOLIO', "'98 edition", '#1d3fae'], ['TURNTABLE', 'v1.0 - 33 1/3 rpm', '#e8e2d2'], ['???', 'top secret', '#b0261f']];
   disks.forEach(([a, b, color], i) => {
     const side = std(color, { roughness: 0.45 });
     const top = std(0xffffff, { map: TX.floppyTexture([a, b], color, 40 + i), roughness: 0.45 });

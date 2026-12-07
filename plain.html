@@ -124,10 +124,12 @@
       VFS.PROJECTS.forEach(function(p) {
         var item = el('div', null, 'item');
         var head = el('div', null, 'item-head');
-        var name = el('b');
-        var link = el('a', p.name);
-        link.href = p.url;
-        name.appendChild(link);
+        var name = el('b', p.url ? null : p.name);
+        if (p.url) {
+          var link = el('a', p.name);
+          link.href = p.url;
+          name.appendChild(link);
+        }
         head.appendChild(name);
         head.appendChild(el('span', p.tags.join(' · ')));
         item.appendChild(head);
@@ -135,6 +137,13 @@
         var ul = el('ul');
         p.points.forEach(function(pt) { ul.appendChild(el('li', pt)); });
         item.appendChild(ul);
+        if (p.live) {
+          var tryIt = el('p');
+          var live = el('a', 'Try it live: ' + p.live.replace(/^https?:\/\//, ''));
+          live.href = p.live;
+          tryIt.appendChild(live);
+          item.appendChild(tryIt);
+        }
         proj.appendChild(item);
       });
       var act = document.getElementById('activities');

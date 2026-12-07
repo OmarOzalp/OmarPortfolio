@@ -78,20 +78,29 @@
   });
 
   /* ---------------- Projects ---------------- */
+  // Opened for one project ({ project: id }), scroll its card to the top of the window.
+  function showProject(win, opts) {
+    var card = opts && opts.project && win.body.querySelector('[data-project="' + opts.project + '"]');
+    if (card) win.body.scrollTop = card.offsetTop - 4;   // .window-body is position: relative
+  }
+
   OS.registerApp('projects', {
     title: 'Projects', icon: 'floppy',
     width: 520, height: 430,
     bodyClass: 'padded',
     render: function() {
       return VFS.PROJECTS.map(function(p) {
-        return '<article class="project-card">' +
+        return '<article class="project-card" data-project="' + esc(p.id) + '">' +
+          (p.image ? '<img class="project-shot" src="' + esc(asset(p.image)) + '" alt="' + esc(p.name) + ', rendered from its CAD model" loading="lazy">' : '') +
           '<h3>' + esc(p.name) + '</h3>' +
           '<p><i>' + esc(p.tagline) + '</i></p>' +
           '<p>' + esc(p.description) + '</p>' +
           '<ul>' + p.points.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
           '<div class="project-tags">' + p.tags.map(function(t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
           '<div class="project-actions">' +
-            '<button class="btn" data-url="' + esc(p.url) + '">View on GitHub</button>' +
+            (p.live ? '<button class="btn" data-url="' + esc(p.live) + '">Try it live</button>' : '') +
+            (p.url ? '<button class="btn" data-url="' + esc(p.url) + '">View on GitHub</button>' : '') +
+            (p.desk && OS.embedded ? '<button class="btn" data-desk="' + esc(p.desk) + '">See it on the desk</button>' : '') +
             '<button class="btn" data-browse="' + esc(p.path) + '">Browse files</button>' +
             '<button class="btn" data-dos="' + esc(p.path) + '">Open in DOS</button>' +
           '</div>' +
@@ -99,15 +108,23 @@
       }).join('') +
       '<p style="color:#444;margin:4px 2px">More disks coming soon. This drive has room for 1.44MB of ambition.</p>';
     },
-    onMount: function(win) {
+    onMount: function(win, opts) {
       wireLinks(win.body);
+      showProject(win, opts);
+      // Inside the desk, ask it to fly the camera over to the project's object.
+      win.body.querySelectorAll('[data-desk]').forEach(function(b) {
+        b.addEventListener('click', function() {
+          try { window.parent.postMessage({ ozalp: true, type: 'prop', id: b.getAttribute('data-desk') }, location.origin); } catch (e) {}
+        });
+      });
       win.body.querySelectorAll('[data-browse]').forEach(function(b) {
         b.addEventListener('click', function() { OS.wm.open('explorer', { path: b.getAttribute('data-browse') }); });
       });
       win.body.querySelectorAll('[data-dos]').forEach(function(b) {
         b.addEventListener('click', function() { OS.wm.open('dos', { cwd: b.getAttribute('data-dos'), key: b.getAttribute('data-dos') }); });
       });
-    }
+    },
+    onReopen: showProject
   });
 
   /* ---------------- Explorer ---------------- */

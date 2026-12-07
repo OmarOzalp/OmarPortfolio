@@ -28,7 +28,30 @@ var VFS = (function() {
     '## Stack',
     'Expo, React Native, TypeScript, expo-router, zustand, SQLite, Supabase',
     '',
-    'Repo: https://github.com/OmarOzalp/scubago'
+    'Try it: https://scuba-go.com',
+    'Repo:   https://github.com/OmarOzalp/scubago'
+  ].join('\n');
+
+  var TURNTABLE_README = [
+    '# Bluetooth Turntable',
+    '',
+    'A Bluetooth speaker built as a record player. Lift the tonearm and',
+    'the platter spins up and the music starts. Put it back and the music',
+    'pauses and the platter slows to a stop. Designed and built as a',
+    'birthday gift, Nov - Dec 2026.',
+    '',
+    '## What I built',
+    '- Parametric CAD written in Python, exported to STL and 3D-printed.',
+    '- Raspberry Pi Pico firmware in MicroPython that reads the tonearm',
+    '  switch and drives the platter motor.',
+    '- A 7-inch ESP32-S3 screen in the album sleeve that shows what\'s',
+    '  playing and sends play and pause to the phone over Bluetooth.',
+    '- The audio path: Bluetooth receiver, amplifier and speaker.',
+    '',
+    '## Stack',
+    'Python, CAD, 3D printing, MicroPython, ESP32, Bluetooth',
+    '',
+    'It sits on the shelf above the desk. Click it to play a record.'
   ].join('\n');
 
   // Who Omar is, in one place. Used by the About, Experience and Resume apps and the plain page.
@@ -107,7 +130,12 @@ var VFS = (function() {
           scubago: {
             'README.md': SCUBAGO_README,
             'stack.txt': 'Expo\nReact Native\nTypeScript\nexpo-router\nzustand\nSQLite\nSupabase',
-            'link.url': 'https://github.com/OmarOzalp/scubago'
+            'link.url': 'https://github.com/OmarOzalp/scubago',
+            'try-it.url': 'https://scuba-go.com'
+          },
+          turntable: {
+            'README.md': TURNTABLE_README,
+            'stack.txt': 'Python\nCAD\n3D printing\nMicroPython\nESP32\nBluetooth'
           }
         },
         games: {
@@ -170,7 +198,24 @@ var VFS = (function() {
       ],
       tags: ['Expo', 'React Native', 'TypeScript', 'SQLite', 'Supabase'],
       url: 'https://github.com/OmarOzalp/scubago',
+      live: 'https://scuba-go.com',
       path: HOME + '/projects/scubago'
+    },
+    {
+      // No url: it has no public repo. image is relative to the site root; desk is its prop on the desk.
+      id: 'turntable',
+      name: 'Bluetooth Turntable',
+      tagline: 'A Bluetooth speaker built as a record player.',
+      description: 'Lift the tonearm and the platter spins up and the music starts. Put it back and the music pauses and the platter slows to a stop. I designed and built it as a birthday gift.',
+      points: [
+        'Parametric CAD written in Python, exported to STL and 3D-printed',
+        'Raspberry Pi Pico firmware in MicroPython reads the tonearm switch and drives the platter motor',
+        '7-inch ESP32-S3 screen in the album sleeve shows what\'s playing and sends play/pause over Bluetooth'
+      ],
+      tags: ['Python', 'CAD', '3D printing', 'MicroPython', 'ESP32', 'Bluetooth'],
+      image: 'projects/turntable/hero.jpg',
+      desk: 'turntable',
+      path: HOME + '/projects/turntable'
     }
   ];
 
