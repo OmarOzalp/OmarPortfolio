@@ -70,7 +70,7 @@ const PLACES = [
   { id: 'snake', name: 'ARCADE', x: 17, y: 12, w: 4, door: 18, color: '#6a3fc0', mat: C.pink,
     text: 'One more round of Snake. Just one. Go in?' },
   { id: 'work', name: 'OFFICE', x: 1, y: 18, w: 4, door: 3, color: C.navy, mat: C.gray,
-    text: 'Internships, research and real work. Go in?' },
+    text: 'Where I\'ve interned. Go in?' },
   { id: 'code', name: 'CODE LAB', x: 5, y: 18, w: 5, door: 7, color: '#0b1020', mat: C.green,
     text: 'Things I built, broke and fixed. Go in?' },
   { id: 'pics', name: 'GALLERY', x: 12, y: 18, w: 4, door: 13, color: '#e0457a', mat: C.teal,
