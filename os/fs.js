@@ -58,10 +58,9 @@ var VFS = (function() {
   var PROFILE = {
     name: 'Omar Ozalp',
     headline: 'ECE, CS & Math @ Duke University',
-    bio: 'I\'m an ECE, CS & Math student at Duke. I\'ve interned across Kuwait and Dubai, building data tools ' +
-      'and consumer apps at companies ranging from real estate platforms to retail giants. I like problems that ' +
-      'sit where engineering meets people. Off the keyboard I\'m diving, fishing, wrestling, running track, sketching, ' +
-      'or building something with a power drill I probably shouldn\'t own.',
+    bio: 'I\'m an ECE, CS & Math student at Duke. I\'ve interned in Kuwait and Dubai, building data tools ' +
+      'and consumer apps. Outside class I\'m usually diving, fishing, wrestling, running track, sketching, ' +
+      'or building something.',
     links: {
       github: 'https://github.com/omarozalp',
       linkedin: 'https://www.linkedin.com/in/omarozalp',
@@ -82,28 +81,17 @@ var VFS = (function() {
   };
 
   var INTERESTS_TXT = [
-    'interests.txt -- the non-resume stuff',
-    '======================================',
+    'interests.txt',
+    '=============',
     '',
-    '[Diving]      My favorite place is somewhere below the surface. I built ScubaGo',
-    '              so I could stop guessing where the whale sharks are.',
-    '',
-    '[Wrestling]   The headgear on my desk has seen things. Wrestling taught me',
-    '              that the mat is extremely honest about your conditioning.',
-    '',
-    '[Track]       The spikes are on the desk so I remember to run fast.',
-    '              (And to stop leaving spikes on the desk.)',
-    '',
-    '[Sketching]   I keep a sketchbook for ideas that don\'t fit in a text editor.',
-    '',
-    '[Building]    Proud owner of one (1) power drill and many opinions about',
-    '              wall anchors.',
-    '',
-    '[Fishing]     Patience, tested. Occasionally rewarded with a yellowtail.',
-    '',
-    '[Gaming]      The RGB on my mouse adds +10 FPS. This is science.',
-    '',
-    '[Duke]        ECE, CS & Math. Yes, all three. Yes, on purpose.'
+    '[Diving]     My favorite place to be. It\'s why I built ScubaGo.',
+    '[Wrestling]  Taught me discipline, and respect for weigh-in day.',
+    '[Track]      Ask me about my PRs.',
+    '[Sketching]  Where most of my ideas start.',
+    '[Building]   For the projects that don\'t compile.',
+    '[Fishing]    Patience, sometimes rewarded with a yellowtail.',
+    '[Gaming]     Minesweeper and Snake are in the Games folder.',
+    '[Duke]       Go Blue Devils.'
   ].join('\n');
 
   var tree = {
@@ -113,10 +101,9 @@ var VFS = (function() {
           'Omar Ozalp',
           'ECE, CS & Math @ Duke University',
           '',
-          'I\'ve interned across Kuwait and Dubai, building data tools and',
-          'consumer apps at companies ranging from real estate platforms to',
-          'retail giants. I like working on problems that sit at the',
-          'intersection of engineering and people.'
+          'I\'ve interned in Kuwait and Dubai, building data tools and',
+          'consumer apps. Outside class I\'m usually diving, fishing,',
+          'wrestling, running track, sketching, or building something.'
         ].join('\n'),
         'interests.txt': INTERESTS_TXT,
         'contact.txt': [

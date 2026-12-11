@@ -106,7 +106,7 @@
           '</div>' +
         '</article>';
       }).join('') +
-      '<p style="color:#444;margin:4px 2px">More disks coming soon. This drive has room for 1.44MB of ambition.</p>';
+      '<p style="color:#444;margin:4px 2px">More projects coming soon.</p>';
     },
     onMount: function(win, opts) {
       wireLinks(win.body);
@@ -506,7 +506,7 @@
     { t: 'Getting around', b: 'Double-click icons on the desktop to open them (one tap on a phone).\n\nThe Start button has everything: programs, documents, settings and games.\n\nDrag windows by their title bars, resize them from the bottom-right corner, and use the taskbar to switch between them.' },
     { t: 'The desk', b: 'This computer sits on Omar\'s desk. Press Esc (or the Back button at the top of the page) to step back and look around.\n\nClick things on the desk, like the dive mask, the headgear, the spikes or the sketchbook, to pick them up and learn the story behind them.' },
     { t: 'For recruiters', b: 'In a hurry? Open Resume.doc on the desktop, or use the "Plain version" link for a simple one-page view.\n\nEmail: ' + P.links.email + '\nLinkedIn: ' + P.links.linkedin + '\nGitHub: ' + P.links.github },
-    { t: 'Games', b: 'Solitaire, Minesweeper and Snake live in the Games folder and the Start menu.\n\nHigh scores are saved on this computer. Productivity is not.' },
+    { t: 'Games', b: 'Solitaire, Minesweeper and Snake live in the Games folder and the Start menu. High scores are saved on this computer.' },
     { t: 'Secrets', b: 'The OZ-DOS Prompt understands more than it lets on. Try VER, NEOFETCH, or poking around the Recycle Bin.' }
   ];
   OS.registerApp('help', {
